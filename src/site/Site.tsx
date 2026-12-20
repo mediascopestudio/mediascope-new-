@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode, FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { doc, getDoc, addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
+import { db, configured } from "../firebase";
+const withTimeout = <T,>(p: Promise<T>, ms = 4000) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 import { Page, Site, NavItem, Section, defaultSite } from "../types";
 
 const Ctx = createContext<Site>(defaultSite);
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [site, setSite] = useState<Site>(defaultSite);
-  useEffect(() => { getDoc(doc(db, "settings", "site")).then(s => s.exists() && setSite({ ...defaultSite, ...(s.data() as Partial<Site>) })).catch(() => {}); }, []);
+  useEffect(() => { if (!configured) return; withTimeout(getDoc(doc(db, "settings", "site"))).then(s => s.exists() && setSite({ ...defaultSite, ...(s.data() as Partial<Site>) })).catch(() => {}); }, []);
   return <Ctx.Provider value={site}>{children}</Ctx.Provider>;
 }
 
@@ -101,7 +102,8 @@ export function PageView({ preview }: { preview?: boolean }) {
   const [page, setPage] = useState<Page | null | undefined>(undefined);
   useEffect(() => {
     setPage(undefined);
-    getDoc(doc(db, "pages", slug)).then(s => {
+    if (!configured) { setPage(slug === "home" ? fallbackHome : null); return; }
+    withTimeout(getDoc(doc(db, "pages", slug))).then(s => {
       if (s.exists()) { const d = s.data() as Page; setPage(d.status === "published" || preview ? d : null); }
       else setPage(slug === "home" ? fallbackHome : null);
     }).catch(() => setPage(slug === "home" ? fallbackHome : null));
