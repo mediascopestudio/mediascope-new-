@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, getDocs, doc, setDoc, deleteDoc, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { Page, Section, SECTION_TYPES, uid } from "../types";
+import { starterPages } from "../starter";
 
 const move = <T,>(a: T[], i: number, d: number) => { const b = [...a]; const j = i + d; if (j < 0 || j >= b.length) return b; [b[i], b[j]] = [b[j], b[i]]; return b; };
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -22,10 +23,9 @@ export function PagesAdmin() {
       if (!slug) return; if (pages.some(p => p.slug === slug)) return flash("A page with that URL already exists.");
       setCur({ title: t, slug, description: "", status: "draft", sections: [] }); }}>
       <input name="t" placeholder="New page title" required /><button className="btn solid">Create page</button></form>
-    <table><tbody>{pages.map(p => <tr key={p.slug}><td>{p.title}</td><td>/{p.slug === "home" ? "" : p.slug}</td><td>{p.status}</td>
+    <table><tbody>{[...pages, ...Object.values(starterPages).filter(sp => !pages.some(p => p.slug === sp.slug))].map(p => <tr key={p.slug}><td>{p.title}</td><td>/{p.slug === "home" ? "" : p.slug}</td><td>{pages.some(x => x.slug === p.slug) ? p.status : "starter (save to customise)"}</td>
       <td><button onClick={() => setCur(p)}>Edit</button></td></tr>)}</tbody></table>
-    {!pages.some(p => p.slug === "home") && <button className="btn" onClick={() => setCur({ title: "Home", slug: "home", description: "", status: "draft", sections: [] })}>Create homepage</button>}
-    {pages.length === 0 && <p>No pages yet. Create one above.</p>}</div>;
+        {pages.length === 0 && <p>No pages yet. Create one above.</p>}</div>;
 
   const setSec = (sections: Section[]) => setCur({ ...cur, sections });
   return <div><button onClick={() => setCur(null)}>← All pages</button><h1>{cur.title}</h1>{msg && <p className="ok">{msg}</p>}

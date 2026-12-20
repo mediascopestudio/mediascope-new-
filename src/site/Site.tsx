@@ -4,6 +4,7 @@ import { doc, getDoc, addDoc, collection, serverTimestamp } from "firebase/fires
 import { db, configured } from "../firebase";
 const withTimeout = <T,>(p: Promise<T>, ms = 4000) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 import { Page, Site, NavItem, Section, defaultSite } from "../types";
+import { starterPages } from "../starter";
 
 const Ctx = createContext<Site>(defaultSite);
 export function SiteProvider({ children }: { children: ReactNode }) {
@@ -92,9 +93,6 @@ function Block({ s }: { s: Section }) {
   }
 }
 
-const fallbackHome: Page = { title: "Home", slug: "home", description: "", status: "published", sections: [{ id: "h", type: "hero", data: {
-  headline: "We create visual experiences that move the world.", text: "From cinematic storytelling to professional live broadcasting, MediaScope Production transforms moments, ideas, and events into powerful visual experiences.",
-  cta1Label: "Explore Our Work", cta1Href: "/work", cta2Label: "Start a Project", cta2Href: "/contact" } }] };
 
 export function PageView({ preview }: { preview?: boolean }) {
   const p = useParams(); const loc = useLocation();
@@ -102,11 +100,11 @@ export function PageView({ preview }: { preview?: boolean }) {
   const [page, setPage] = useState<Page | null | undefined>(undefined);
   useEffect(() => {
     setPage(undefined);
-    if (!configured) { setPage(slug === "home" ? fallbackHome : null); return; }
+    if (!configured) { setPage(starterPages[slug] ?? null); return; }
     withTimeout(getDoc(doc(db, "pages", slug))).then(s => {
       if (s.exists()) { const d = s.data() as Page; setPage(d.status === "published" || preview ? d : null); }
-      else setPage(slug === "home" ? fallbackHome : null);
-    }).catch(() => setPage(slug === "home" ? fallbackHome : null));
+      else setPage(starterPages[slug] ?? null);
+    }).catch(() => setPage(starterPages[slug] ?? null));
   }, [slug, preview]);
   useEffect(() => { if (page) document.title = `${page.title} — MediaScope Production`; }, [page]);
   if (page === undefined) return <div className="pad" aria-busy />;

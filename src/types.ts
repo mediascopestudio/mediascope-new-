@@ -8,7 +8,11 @@ export type Site = {
 export const defaultSite: Site = {
   name: "MediaScope Production", slogan: "Capture. Create. Stream. Inspire.", email: "info@mediascopeproduction.com",
   bookingsEmail: "bookings@mediascopeproduction.com", instagram: "", footer: "© MediaScope Production", banner: "", aiEnabled: false,
-  nav: [{ id: "n1", label: "Contact", href: "/contact", children: [] }], footerNav: [],
+  nav: [
+    { id: "n1", label: "Work", href: "/work", children: [] }, { id: "n2", label: "Services", href: "/services", children: [] },
+    { id: "n3", label: "Live Streaming", href: "/live-streaming", children: [] }, { id: "n4", label: "Innovation", href: "/innovation", children: [] },
+    { id: "n5", label: "About", href: "/about", children: [] }, { id: "n6", label: "Contact", href: "/contact", children: [] }],
+  footerNav: [],
 };
 export const SECTION_TYPES: Record<string, { label: string; fields: { key: string; label: string; area?: boolean }[] }> = {
   hero: { label: "Hero", fields: [{ key: "headline", label: "Headline" }, { key: "text", label: "Supporting text", area: true }, { key: "video", label: "Background video URL" }, { key: "image", label: "Background image URL" }, { key: "cta1Label", label: "Button 1 label" }, { key: "cta1Href", label: "Button 1 link" }, { key: "cta2Label", label: "Button 2 label" }, { key: "cta2Href", label: "Button 2 link" }] },
