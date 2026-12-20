@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { auth, db } from "../firebase";
+import { auth, db, configured } from "../firebase";
 import { PagesAdmin } from "./PagesAdmin";
 import { NavAdmin, SettingsAdmin, InquiriesAdmin } from "./Others";
 
 const tabs = ["Pages", "Navigation", "Settings", "Inquiries"] as const;
 export default function Admin() {
+  if (!configured) return <div className="login"><h1>Firebase not configured</h1><p>The VITE_FIREBASE_* build variables are missing. Add them in Cloudflare as build variables, then redeploy.</p></div>;
+  return <AdminInner />;
+}
+function AdminInner() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<(typeof tabs)[number]>("Pages");
